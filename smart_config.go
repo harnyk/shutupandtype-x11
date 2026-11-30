@@ -9,20 +9,6 @@ import (
 	"github.com/spf13/viper"
 )
 
-type smartMarkers struct {
-	Code     []string `mapstructure:"code"`
-	Verbatim []string `mapstructure:"verbatim"`
-	Prose    []string `mapstructure:"prose"`
-}
-
-func defaultSmartMarkers() smartMarkers {
-	return smartMarkers{
-		Code:     []string{"enable coding mode"},
-		Verbatim: []string{"дословно", "verbatim"},
-		Prose:    []string{"обычный текст", "prose mode"},
-	}
-}
-
 func cfgSmartMode() bool {
 	viperMu.RLock()
 	defer viperMu.RUnlock()
@@ -35,30 +21,6 @@ func cfgSmartLLMHTTPTimeout() time.Duration {
 		return 60 * time.Second
 	}
 	return d
-}
-
-func cfgSmartMarkers() smartMarkers {
-	def := defaultSmartMarkers()
-	viperMu.RLock()
-	defer viperMu.RUnlock()
-	if !viper.IsSet("smart_markers") {
-		return def
-	}
-	var m smartMarkers
-	if err := viper.UnmarshalKey("smart_markers", &m); err != nil {
-		eventLogf("smart_markers config: %v; using defaults", err)
-		return def
-	}
-	if len(m.Code) == 0 {
-		m.Code = def.Code
-	}
-	if len(m.Verbatim) == 0 {
-		m.Verbatim = def.Verbatim
-	}
-	if len(m.Prose) == 0 {
-		m.Prose = def.Prose
-	}
-	return m
 }
 
 func effectiveSmartLLMAPIKey() string {
