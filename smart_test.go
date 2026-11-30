@@ -28,13 +28,6 @@ func TestSmartLLMChatCompletionsURL(t *testing.T) {
 	}
 }
 
-func TestBuildSmartSystemPrompt_includesMarkers(t *testing.T) {
-	p := buildSmartSystemPrompt(defaultSmartMarkers())
-	if !strings.Contains(p, "enable coding mode") {
-		t.Fatalf("expected code markers in prompt: %s", p)
-	}
-}
-
 func TestOpenAICompatSmartTransformer_transform(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/chat/completions" {
@@ -56,6 +49,12 @@ func TestOpenAICompatSmartTransformer_transform(t *testing.T) {
 		if req.Model != "test-model" || len(req.Messages) != 2 {
 			t.Fatalf("req %+v", req)
 		}
+		if req.Messages[0].Role != "system" || req.Messages[0].Content != smartSystemPrompt {
+			t.Fatalf("system message %+v", req.Messages[0])
+		}
+		if req.Messages[1].Role != "user" || req.Messages[1].Content != "raw transcript" {
+			t.Fatalf("user message %+v", req.Messages[1])
+		}
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"choices": []map[string]any{
 				{"message": map[string]string{"content": "hello world"}},
@@ -69,7 +68,6 @@ func TestOpenAICompatSmartTransformer_transform(t *testing.T) {
 		chatURL:    srv.URL + "/v1/chat/completions",
 		apiKey:     "test-key",
 		model:      "test-model",
-		markers:    defaultSmartMarkers(),
 	}
 	out, err := tr.Transform("raw transcript")
 	if err != nil {
@@ -77,15 +75,6 @@ func TestOpenAICompatSmartTransformer_transform(t *testing.T) {
 	}
 	if out != "hello world" {
 		t.Fatalf("got %q", out)
-	}
-}
-
-func TestCfgSmartMarkers_defaultsWhenUnset(t *testing.T) {
-	viper.Reset()
-	viper.SetDefault("smart_markers", nil)
-	m := cfgSmartMarkers()
-	if len(m.Code) == 0 || len(m.Verbatim) == 0 {
-		t.Fatalf("expected defaults %+v", m)
 	}
 }
 

@@ -78,11 +78,10 @@ whisper_language: ru     # empty = auto-detect; set ru/en only if you always spe
 | `smart_llm_base_url` | `https://api.openai.com/v1` | OpenAI-compatible API root (includes `/v1`) |
 | `smart_llm_api_key` | empty | Bearer token for smart mode; falls back to `openai_api_key` |
 | `smart_llm_model` | `gpt-4o-mini` | Chat completions model id for your endpoint |
-| `smart_markers` | built-in defaults | Spoken phrases for code / verbatim / prose modes (see spec) |
 
 ### Smart mode
 
-When **Smart mode** is enabled (tray menu checkbox; persisted in config), each transcript is sent to an **OpenAI-compatible** `POST …/chat/completions` endpoint for punctuation, light editing, and code/symbol recovery. You can use OpenAI or any compatible server (local LM Studio, Groq, etc.) via `smart_llm_base_url`.
+When **Smart mode** is enabled (tray menu checkbox; persisted in config), each transcript is sent to an **OpenAI-compatible** `POST …/chat/completions` endpoint to fix obvious recognition errors, punctuation and capitalization (language and meaning are preserved). You can use OpenAI or any compatible server (local LM Studio, Groq, etc.) via `smart_llm_base_url`.
 
 **Privacy:** while smart mode is on, the **full transcript** is sent to whatever host you configure—not only OpenAI.
 
