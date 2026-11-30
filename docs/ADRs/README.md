@@ -11,7 +11,6 @@ One file per decision: `ADR-{NNNN}-{kebab-title}.md`, numbered sequentially. Kee
 | [0005](ADR-0005-platform-code-via-file-suffixes.md) | Platform code via file suffixes and OS tools | Accepted |
 | [0006](ADR-0006-deliver-text-via-clipboard-and-paste.md) | Deliver text via clipboard and simulated paste | Accepted |
 | [0007](ADR-0007-llm-post-processing-openai-compatible.md) | LLM post-processing via OpenAI-compatible API | Accepted |
-| [0008](ADR-0008-spoken-mode-markers.md) | Spoken mode markers (PROSE/CODE/VERBATIM) | Rejected |
 
 ## Template
 
