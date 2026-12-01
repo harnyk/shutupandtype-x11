@@ -128,7 +128,7 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 			rawText := text
 			if cfgSmartMode() {
 				setTrayTooltip("Smart edit…")
-				smartOut, smartErr := smartTransform(rawText)
+				smartOut, smartErr := smartTransform(rawText, smartReference{Screen: sc})
 				if smartErr != nil {
 					actionNotifyError(
 						"Smart edit failed (using raw transcript): "+smartErr.Error(),

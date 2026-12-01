@@ -82,7 +82,7 @@ whisper_language: ru     # empty = auto-detect; set ru/en only if you always spe
 | `screen_context_base_url` | `smart_llm_base_url` | OpenAI-compatible API root for the vision model |
 | `screen_context_api_key` | `smart_llm_api_key` | Bearer token for the vision model (then `openai_api_key`) |
 | `screen_context_model` | `smart_llm_model` | Vision-capable chat completions model id |
-| `screen_context_wait` | `1.5s` | After recording stops, max wait for screen context before transcribing without it |
+| `screen_context_wait` | `3s` | After recording stops, max wait for screen context before transcribing without it |
 
 ### Smart mode
 

@@ -39,8 +39,8 @@ func startScreenContextJob(capture screenCaptureFunc, describe screenDescribeFun
 			eventLogf("screen context: describe failed after %s: %v", time.Since(start), j.err)
 			return
 		}
-		eventLogf("screen context: described in %s; whisper_prompt=%q; context=%q",
-			time.Since(start), j.res.WhisperPrompt, j.res.Context)
+		eventLogf("screen context: described in %s; whisper_prompt=%q; context=%q; terms=%q",
+			time.Since(start), j.res.WhisperPrompt, j.res.Context, j.res.Terms)
 	}()
 	return j
 }

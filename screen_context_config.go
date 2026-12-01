@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	screenContextDefaultWait = 1500 * time.Millisecond
+	screenContextDefaultWait = 3 * time.Second
 	screenContextHTTPTimeout = 15 * time.Second
 )
 

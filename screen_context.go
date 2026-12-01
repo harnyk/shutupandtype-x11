@@ -15,6 +15,7 @@ import (
 type ScreenContext struct {
 	WhisperPrompt string `json:"whisper_prompt"` // short prompt to prime STT
 	Context       string `json:"context"`        // richer description for the corrector
+	Terms         string `json:"terms"`          // exhaustive verbatim term list for the corrector
 }
 
 // parseScreenContext parses the model answer, tolerating code fences and prose
@@ -23,6 +24,7 @@ func parseScreenContext(raw string) (ScreenContext, error) {
 	var fields struct {
 		WhisperPrompt json.RawMessage `json:"whisper_prompt"`
 		Context       json.RawMessage `json:"context"`
+		Terms         json.RawMessage `json:"terms"`
 	}
 	s := strings.TrimSpace(raw)
 	if err := json.Unmarshal([]byte(s), &fields); err != nil {
@@ -37,9 +39,10 @@ func parseScreenContext(raw string) (ScreenContext, error) {
 	sc := ScreenContext{
 		WhisperPrompt: jsonTextField(fields.WhisperPrompt),
 		Context:       jsonTextField(fields.Context),
+		Terms:         jsonTextField(fields.Terms),
 	}
-	if sc.WhisperPrompt == "" && sc.Context == "" {
-		return ScreenContext{}, fmt.Errorf("model answer has no whisper_prompt or context")
+	if sc.WhisperPrompt == "" && sc.Context == "" && sc.Terms == "" {
+		return ScreenContext{}, fmt.Errorf("model answer has no whisper_prompt, context or terms")
 	}
 	return sc, nil
 }
@@ -139,8 +142,9 @@ func (c *screenContextClient) post(ctx context.Context, dataURL string, jsonForm
 // screenContextSystemPrompt asks the vision model for STT priming context.
 const screenContextSystemPrompt = `You see a screenshot of the window the user is about to dictate into (chat, terminal, code editor, browser, etc.). Your output primes a speech-to-text model and a transcript corrector.
 
-Return ONLY a JSON object with exactly these keys:
+Return ONLY a JSON object with exactly these keys ("whisper_prompt", "context", "terms"):
 - "whisper_prompt": the words the user is most likely to say that a speech recognizer could mishear: names of people, project and product names, technical terms and jargon, identifiers, and topic words of the current conversation. Write them as they should appear in a transcript, keeping the on-screen language mix (e.g. Russian text with English terms). Prefer the text near the input field and the most recent messages. Plain comma-separated phrases, at most 150 words.
 - "context": 2-4 sentences: what app and task are shown, what is being discussed or edited near the input, notable terms.
+- "terms": an exhaustive list of every distinctive token visible anywhere in the screenshot, copied verbatim with exact spelling and case: identifiers, function and variable names, file names and paths, git branch names, URLs, shell commands and flags, product and project names, people's names, window and tab titles, prompt text. Do not select or summarize; include everything distinctive, each item once, comma-separated. Skip only common words.
 
 Never include secrets, tokens, passwords or keys. No commentary, no markdown.`

@@ -17,15 +17,19 @@ func TestParseScreenContext(t *testing.T) {
 		wantErr bool
 	}{
 		{"plain", `{"whisper_prompt":"pull request","context":"GitHub PR page"}`,
-			ScreenContext{"pull request", "GitHub PR page"}, false},
+			ScreenContext{"pull request", "GitHub PR page", ""}, false},
 		{"fenced", "```json\n{\"whisper_prompt\":\"ёлка\",\"context\":\"chat\"}\n```",
-			ScreenContext{"ёлка", "chat"}, false},
+			ScreenContext{"ёлка", "chat", ""}, false},
 		{"prose", `Here you go: {"whisper_prompt":"a","context":"b"} hope it helps`,
-			ScreenContext{"a", "b"}, false},
-		{"prompt only", `{"whisper_prompt":"merge"}`, ScreenContext{"merge", ""}, false},
-		{"trimmed", `{"whisper_prompt":"  x  ","context":"\n y "}`, ScreenContext{"x", "y"}, false},
+			ScreenContext{"a", "b", ""}, false},
+		{"prompt only", `{"whisper_prompt":"merge"}`, ScreenContext{"merge", "", ""}, false},
+		{"trimmed", `{"whisper_prompt":"  x  ","context":"\n y "}`, ScreenContext{"x", "y", ""}, false},
 		{"array prompt", `{"whisper_prompt":["Kubernetes","Helm"],"context":"k8s"}`,
-			ScreenContext{"Kubernetes, Helm", "k8s"}, false},
+			ScreenContext{"Kubernetes, Helm", "k8s", ""}, false},
+		{"terms string", `{"whisper_prompt":"p","context":"c","terms":"feat/corrector-context, task run"}`,
+			ScreenContext{"p", "c", "feat/corrector-context, task run"}, false},
+		{"terms array", `{"terms":["feat/corrector-context"," buildSmartMessages "]}`,
+			ScreenContext{"", "", "feat/corrector-context, buildSmartMessages"}, false},
 		{"empty object", `{}`, ScreenContext{}, true},
 		{"no json", "no json here", ScreenContext{}, true},
 	}
@@ -100,7 +104,7 @@ func TestScreenContextClient_Describe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got != (ScreenContext{"pull request", "PR page"}) {
+	if got != (ScreenContext{"pull request", "PR page", ""}) {
 		t.Fatalf("got %+v", got)
 	}
 }

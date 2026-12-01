@@ -54,7 +54,7 @@ func TestEffectiveScreenContextAPIKey_fallsBack(t *testing.T) {
 }
 
 func TestCfgScreenContextWait(t *testing.T) {
-	cases := map[string]time.Duration{"2s": 2 * time.Second, "bogus": 1500 * time.Millisecond, "0s": 1500 * time.Millisecond}
+	cases := map[string]time.Duration{"2s": 2 * time.Second, "bogus": 3 * time.Second, "0s": 3 * time.Second}
 	for in, want := range cases {
 		resetViper(t)
 		viper.Set("screen_context_wait", in)
