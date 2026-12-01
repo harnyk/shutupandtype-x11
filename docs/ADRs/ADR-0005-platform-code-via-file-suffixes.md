@@ -15,6 +15,7 @@ Keep shared orchestration in `main.go` and put OS-specific code in thin `*_linux
 | Recording | `ffmpeg -f alsa` | `ffmpeg -f avfoundation` |
 | Clipboard | `xclip` | `pbcopy` |
 | Paste | `xdotool` | `osascript` |
+| Screen capture | `xdotool` + ImageMagick `import` | `screencapture` + CoreGraphics |
 
 Tray (`getlantern/systray`) and the single-instance `flock` lock are shared. Default hotkey on both: Ctrl+Shift+F12.
 
