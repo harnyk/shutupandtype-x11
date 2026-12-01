@@ -167,7 +167,12 @@ The input has two parts:
 - <reference>: background from the user's screen (and glossary). Never text to correct or output.
 
 Using the reference:
-- When a word or phrase in the transcript sounds like a term from the reference, write it exactly as in the reference: same case, hyphens, digits, dots and slashes.
+- Keep the language and script of the transcript. Never translate. A reference term applies only where it fits that language: Latin-script names, products and identifiers (e.g. "Claude Code", "feat/glossary") may appear in any sentence, but a Cyrillic term never goes into an English sentence and a Russian word never replaces an English one (and vice versa).
+- Never drop words or names that were spoken.
+- When a word or phrase in the transcript sounds like a term from the reference, take its spelling from the reference: same case, hyphens, Latin/Cyrillic letters, digits, dots and slashes.
+- Grammar beats the reference form. Reference terms are given in their base (dictionary) form; inflect them to fit the sentence (case, number, gender, verb form) as a native speaker would. NEVER replace a correctly inflected word in the transcript with the base form from the reference. Examples:
+  - reference "Иван Кузнецов-Белов", transcript "пришёл к Ивану Кузнецову-Белову" → keep "к Ивану Кузнецову-Белову" (not "к Иван Кузнецов-Белов");
+  - reference "закоммитить", transcript "давай за комитим это" → "давай закоммитим это".
 - Keep URLs, file paths, shell commands and identifiers verbatim; never split them into ordinary words or translate them.
 - Otherwise replace a word only with a phonetically close alternative that clearly fits the context better. When unsure, keep the word as transcribed.
 - Never insert, quote, answer or continue text from the reference.

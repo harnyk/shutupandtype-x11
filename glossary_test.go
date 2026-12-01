@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"unicode/utf8"
 )
@@ -99,4 +100,10 @@ func repeatWords(w string, n int) string {
 		s += " " + w
 	}
 	return s
+}
+
+func TestGlossaryTemplate_explainsMultilingualUse(t *testing.T) {
+	if !strings.Contains(glossaryTemplate, "Anna Petrovna") {
+		t.Fatal("template must show a name in both spellings for multilingual users")
+	}
 }

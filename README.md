@@ -56,7 +56,7 @@ Create `~/.config/shutupandtype/config.yaml`:
 ```yaml
 backend: openai          # openai | whisper
 openai_api_key: "sk-..."
-openai_model_stt: "whisper-1"
+openai_model_stt: "gpt-4o-mini-transcribe"
 timeout: "90s"
 
 # when backend: whisper
@@ -69,7 +69,7 @@ whisper_language: ru     # empty = auto-detect; set ru/en only if you always spe
 |-----|---------|-------------|
 | `backend` | `openai` | `openai` or `whisper` (local whisper.cpp CLI) |
 | `openai_api_key` | — | Required when `backend: openai` |
-| `openai_model_stt` | `whisper-1` | OpenAI STT model |
+| `openai_model_stt` | `gpt-4o-mini-transcribe` | OpenAI STT model (`whisper-1`, `gpt-4o-transcribe` also work) |
 | `timeout` | `90s` | Auto-stop recording after this duration |
 | `whisper_bin` | `whisper-cli` | Path or name of whisper.cpp CLI |
 | `whisper_model` | — | Path to ggml model (required for whisper) |
@@ -77,7 +77,7 @@ whisper_language: ru     # empty = auto-detect; set ru/en only if you always spe
 | `smart_mode` | `false` | Tray-toggleable; LLM post-process after STT |
 | `smart_llm_base_url` | `https://api.openai.com/v1` | OpenAI-compatible API root (includes `/v1`) |
 | `smart_llm_api_key` | empty | Bearer token for smart mode; falls back to `openai_api_key` |
-| `smart_llm_model` | `gpt-4o-mini` | Chat completions model id for your endpoint |
+| `smart_llm_model` | `gpt-4.1` | Chat completions model id for your endpoint |
 | `screen_context` | `false` | Tray-toggleable; send active window screenshot to a vision LLM to prime STT |
 | `screen_context_base_url` | `smart_llm_base_url` | OpenAI-compatible API root for the vision model |
 | `screen_context_api_key` | `smart_llm_api_key` | Bearer token for the vision model (then `openai_api_key`) |
@@ -116,6 +116,10 @@ Requirements: Linux needs `xdotool` and ImageMagick (`import`). macOS needs the 
 `~/.config/shutupandtype/glossary.txt` (next to `config.yaml`) holds terms you often say that recognition gets wrong: jargon, product and project names, people's names. It is created on first start as a template with commented examples and **no active terms** — the app has no built-in vocabulary. One term or phrase per line, spelled as it should appear; `#` comments and blank lines are ignored. You can ask an LLM agent to fill it.
 
 The file is re-read on every dictation. Terms prime the recognizer (the first ones that fit into ~200 characters of the prompt, so put important terms first) and are passed in full to the smart corrector.
+
+**Dictating in several languages:** prefer terms spelled the same in every language (`Terraform`, `ASP.NET`, product codes). For names or words spelled differently per language, add each form on its own line (`Анна Петровна` and `Anna Petrovna`). One-language words (slang such as "замёрджить") can leak into sentences in another language, because the corrector may apply them anywhere.
+
+**Recognizer language:** the glossary and screen context are passed to the recognizer as a prompt. `whisper-1` and local whisper.cpp treat the prompt as preceding speech and may switch to its language — e.g. translate English speech into Russian when the glossary is mostly Cyrillic. The default `gpt-4o-mini-transcribe` keeps the spoken language. With whisper.cpp, set `whisper_language` if you always speak one language.
 
 The `--timeout` flag overrides the config value at runtime:
 

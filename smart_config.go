@@ -9,6 +9,11 @@ import (
 	"github.com/spf13/viper"
 )
 
+// defaultSmartLLMModel keeps the transcript language and grammar when given a
+// mixed-language glossary; gpt-4o-mini and gpt-4.1-mini leaked Russian
+// glossary terms into English sentences.
+const defaultSmartLLMModel = "gpt-4.1"
+
 func cfgSmartMode() bool {
 	viperMu.RLock()
 	defer viperMu.RUnlock()
@@ -38,7 +43,7 @@ func cfgSmartLLMModel() string {
 	if m := strings.TrimSpace(viper.GetString("smart_llm_model")); m != "" {
 		return m
 	}
-	return "gpt-4o-mini"
+	return defaultSmartLLMModel
 }
 
 func cfgSmartLLMBaseURL() string {

@@ -31,6 +31,12 @@ const glossaryTemplate = `# Personal glossary for shutupandtype.
 # recognizer's prompt runs out of room, so put the most important terms first.
 # Changes apply to the next dictation, no restart needed.
 #
+# If you dictate in several languages: prefer terms that are spelled the same
+# in every language (Terraform, ASP.NET, product codes). If a word or name is
+# spelled differently per language, add each form on its own line. Words that
+# exist in one language only (slang like "замёрджить") may leak into sentences
+# in another language.
+#
 # You can ask an LLM agent to fill this file for you.
 #
 # Examples (remove the leading "# " to enable a line):
@@ -48,8 +54,9 @@ const glossaryTemplate = `# Personal glossary for shutupandtype.
 # кассационная жалоба
 # ГПК РФ
 #
-# Names:
+# Names (both spellings for mixed-language dictation):
 # Анна Петровна
+# Anna Petrovna
 # ООО «Ромашка»
 `
 
