@@ -28,6 +28,7 @@ func main() {
 				return err
 			}
 			enforceInstance()
+			initGlossaryFile()
 
 			hotkeyCh := make(chan func())
 			unregCh := make(chan func(), 1)
@@ -98,7 +99,8 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 		actionNotify(ptrTray(StateTranscribing), "Transcribing…", "audio: %s", path)
 		go func() {
 			sc, _ := job.Wait(cfgScreenContextWait())
-			prompt := buildSTTPrompt("", sc.WhisperPrompt)
+			glossary := loadGlossaryLogged()
+			prompt := buildSTTPrompt(glossaryForSTT(glossary, sttGlossaryMaxRunes), sc.WhisperPrompt)
 			if prompt != "" {
 				eventLogf("stt prompt: %q", prompt)
 			}
@@ -128,7 +130,7 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 			rawText := text
 			if cfgSmartMode() {
 				setTrayTooltip("Smart edit…")
-				smartOut, smartErr := smartTransform(rawText, smartReference{Screen: sc})
+				smartOut, smartErr := smartTransform(rawText, smartReference{Screen: sc, Glossary: glossaryForCorrector(glossary)})
 				if smartErr != nil {
 					actionNotifyError(
 						"Smart edit failed (using raw transcript): "+smartErr.Error(),

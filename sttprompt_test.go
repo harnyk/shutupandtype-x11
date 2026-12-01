@@ -33,11 +33,12 @@ func TestBuildSTTPrompt_truncatesKeepingEnd(t *testing.T) {
 	if !strings.HasSuffix(got, "ФИНАЛ") {
 		t.Fatalf("end not kept: %q", got)
 	}
-	if strings.HasPrefix(got, "глоссарий") {
-		t.Fatalf("start should have been cut: %q", got)
+	if !strings.HasPrefix(got, "глоссарий\n") {
+		t.Fatalf("glossary must be kept: %q", got[:40])
 	}
-	if !strings.HasPrefix(got, "замёрджить") && !strings.HasPrefix(got, "пулл-реквест") {
-		t.Fatalf("cut in the middle of a word: %q", got[:40])
+	screen := strings.TrimPrefix(got, "глоссарий\n")
+	if !strings.HasPrefix(screen, "замёрджить") && !strings.HasPrefix(screen, "пулл-реквест") {
+		t.Fatalf("cut in the middle of a word: %q", screen[:40])
 	}
 }
 

@@ -10,23 +10,37 @@ import (
 const sttPromptMaxRunes = 600
 
 // buildSTTPrompt joins the glossary and the screen prompt (screen last, closest
-// to the audio) and truncates the result to sttPromptMaxRunes, keeping the end
-// and never splitting a word.
+// to the audio). The glossary is kept as given (callers size it with
+// glossaryForSTT); the screen prompt is truncated to the remaining budget of
+// sttPromptMaxRunes, keeping its end and never splitting a word.
 func buildSTTPrompt(glossary, screenPrompt string) string {
-	var parts []string
-	for _, p := range []string{glossary, screenPrompt} {
-		if p = strings.TrimSpace(p); p != "" {
-			parts = append(parts, p)
-		}
+	glossary = strings.TrimSpace(glossary)
+	screen := strings.TrimSpace(screenPrompt)
+	budget := sttPromptMaxRunes
+	if glossary != "" {
+		budget -= len([]rune(glossary)) + 1 // +1 for the newline separator
 	}
-	prompt := strings.Join(parts, "\n")
-	runes := []rune(prompt)
-	if len(runes) <= sttPromptMaxRunes {
-		return prompt
+	screen = keepEnd(screen, max(budget, 0))
+	switch {
+	case glossary == "":
+		return screen
+	case screen == "":
+		return glossary
+	default:
+		return glossary + "\n" + screen
 	}
-	tail := runes[len(runes)-sttPromptMaxRunes:]
+}
+
+// keepEnd truncates s to at most n runes, keeping the end and dropping a word
+// split by the cut.
+func keepEnd(s string, n int) string {
+	runes := []rune(s)
+	if len(runes) <= n {
+		return s
+	}
+	tail := runes[len(runes)-n:]
 	// Unless the cut fell exactly on a word boundary, drop the partial word.
-	if !unicode.IsSpace(runes[len(runes)-sttPromptMaxRunes-1]) {
+	if !unicode.IsSpace(runes[len(runes)-n-1]) {
 		i := 0
 		for i < len(tail) && !unicode.IsSpace(tail[i]) {
 			i++

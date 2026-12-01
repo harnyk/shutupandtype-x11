@@ -111,6 +111,12 @@ Base URL, API key and model default to the smart-mode values and can be set sepa
 
 Requirements: Linux needs `xdotool` and ImageMagick (`import`). macOS needs the **Screen Recording** permission (System Settings → Privacy & Security → Screen Recording).
 
+### Glossary
+
+`~/.config/shutupandtype/glossary.txt` (next to `config.yaml`) holds terms you often say that recognition gets wrong: jargon, product and project names, people's names. It is created on first start as a template with commented examples and **no active terms** — the app has no built-in vocabulary. One term or phrase per line, spelled as it should appear; `#` comments and blank lines are ignored. You can ask an LLM agent to fill it.
+
+The file is re-read on every dictation. Terms prime the recognizer (the first ones that fit into ~200 characters of the prompt, so put important terms first) and are passed in full to the smart corrector.
+
 The `--timeout` flag overrides the config value at runtime:
 
 ```sh
