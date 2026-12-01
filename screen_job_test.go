@@ -14,7 +14,7 @@ func TestScreenContextJob_success(t *testing.T) {
 		return ScreenContext{WhisperPrompt: "p", Context: "c"}, nil
 	}, time.Second)
 	got, ok := j.Wait(time.Second)
-	if !ok || got != (ScreenContext{"p", "c"}) {
+	if !ok || got != (ScreenContext{"p", "c", ""}) {
 		t.Fatalf("got %+v ok=%v", got, ok)
 	}
 }
