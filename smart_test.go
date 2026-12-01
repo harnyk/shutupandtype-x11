@@ -188,3 +188,25 @@ func TestScreenContextSystemPrompt_asksForTerms(t *testing.T) {
 		t.Fatal("vision prompt must request the terms field")
 	}
 }
+
+func TestSmartReferenceRules_allowInflection(t *testing.T) {
+	if !strings.Contains(smartReferenceRules, "inflect") {
+		t.Fatal("corrector rules must allow inflecting reference terms to fit the sentence grammar")
+	}
+}
+
+func TestScreenContextSystemPrompt_skipsUIChrome(t *testing.T) {
+	for _, s := range []string{"line numbers", "timestamps"} {
+		if !strings.Contains(screenContextSystemPrompt, s) {
+			t.Errorf("vision prompt must tell the model to skip %s", s)
+		}
+	}
+}
+
+func TestSmartReferenceRules_keepTranscriptLanguage(t *testing.T) {
+	for _, s := range []string{"Never translate", "script"} {
+		if !strings.Contains(smartReferenceRules, s) {
+			t.Errorf("corrector rules must mention %q", s)
+		}
+	}
+}

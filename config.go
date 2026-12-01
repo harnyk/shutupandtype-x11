@@ -23,16 +23,7 @@ func initConfig() {
 	viper.SetConfigType("yaml")
 	viper.AddConfigPath(cfgDir)
 
-	viper.SetDefault("openai_model_stt", "whisper-1")
-	viper.SetDefault("timeout", "90s")
-	viper.SetDefault("backend", "openai")
-	viper.SetDefault("whisper_bin", "whisper-cli")
-	viper.SetDefault("whisper_language", "")
-	viper.SetDefault("smart_mode", false)
-	viper.SetDefault("smart_llm_base_url", "https://api.openai.com/v1")
-	viper.SetDefault("smart_llm_model", "gpt-4o-mini")
-	viper.SetDefault("screen_context", false)
-	viper.SetDefault("screen_context_wait", "3s")
+	setConfigDefaults()
 
 	// Allow env var overrides (e.g. OPENAI_API_KEY still works).
 	viper.AutomaticEnv()
@@ -44,6 +35,22 @@ func initConfig() {
 	}
 	normalizeSmartConfig()
 	normalizeScreenContextConfig()
+}
+
+// setConfigDefaults registers default values. gpt-4o-mini-transcribe keeps the
+// spoken language even when the prompt is in another language; whisper-1 tends
+// to translate speech into the prompt's language.
+func setConfigDefaults() {
+	viper.SetDefault("openai_model_stt", "gpt-4o-mini-transcribe")
+	viper.SetDefault("timeout", "90s")
+	viper.SetDefault("backend", "openai")
+	viper.SetDefault("whisper_bin", "whisper-cli")
+	viper.SetDefault("whisper_language", "")
+	viper.SetDefault("smart_mode", false)
+	viper.SetDefault("smart_llm_base_url", "https://api.openai.com/v1")
+	viper.SetDefault("smart_llm_model", defaultSmartLLMModel)
+	viper.SetDefault("screen_context", false)
+	viper.SetDefault("screen_context_wait", "3s")
 }
 
 func cfgTimeout() time.Duration {
