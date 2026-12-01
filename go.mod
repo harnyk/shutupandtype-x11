@@ -9,6 +9,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	golang.design/x/hotkey v0.6.1
+	golang.org/x/image v0.30.0
 )
 
 require (

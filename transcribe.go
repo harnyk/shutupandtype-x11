@@ -7,7 +7,7 @@ import (
 )
 
 type Transcriber interface {
-	Transcribe(audioPath string) (string, error)
+	Transcribe(audioPath, prompt string) (string, error)
 }
 
 func newTranscriber() (Transcriber, error) {
@@ -25,10 +25,10 @@ func newTranscriber() (Transcriber, error) {
 	}
 }
 
-func transcribe(audioPath string) (string, error) {
+func transcribe(audioPath, prompt string) (string, error) {
 	t, err := newTranscriber()
 	if err != nil {
 		return "", err
 	}
-	return t.Transcribe(audioPath)
+	return t.Transcribe(audioPath, prompt)
 }

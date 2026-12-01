@@ -42,6 +42,7 @@ nfpms:
       - ffmpeg
       - xclip
       - xdotool
+      - imagemagick
       - libayatana-appindicator3-1
     contents:
       - src: assets/shutupandtype-x11.desktop

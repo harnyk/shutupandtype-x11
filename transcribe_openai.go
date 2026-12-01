@@ -13,9 +13,13 @@ import (
 	"github.com/spf13/viper"
 )
 
-type openaiTranscriber struct{}
+const openAITranscriptionsURL = "https://api.openai.com/v1/audio/transcriptions"
 
-func (t *openaiTranscriber) Transcribe(audioPath string) (string, error) {
+type openaiTranscriber struct {
+	url string // empty means openAITranscriptionsURL
+}
+
+func (t *openaiTranscriber) Transcribe(audioPath, prompt string) (string, error) {
 	apiKey := viper.GetString("openai_api_key")
 	if apiKey == "" {
 		return "", fmt.Errorf("openai_api_key not configured")
@@ -38,9 +42,16 @@ func (t *openaiTranscriber) Transcribe(audioPath string) (string, error) {
 		return "", err
 	}
 	_ = w.WriteField("model", model)
+	if prompt != "" {
+		_ = w.WriteField("prompt", prompt)
+	}
 	w.Close()
 
-	req, err := http.NewRequest("POST", "https://api.openai.com/v1/audio/transcriptions", &buf)
+	url := t.url
+	if url == "" {
+		url = openAITranscriptionsURL
+	}
+	req, err := http.NewRequest("POST", url, &buf)
 	if err != nil {
 		return "", err
 	}

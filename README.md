@@ -18,7 +18,7 @@ Press a hotkey to start recording from your mic. Press it again to stop. Audio i
 **Linux build dependencies:**
 
 ```sh
-sudo apt install ffmpeg xclip xdotool \
+sudo apt install ffmpeg xclip xdotool imagemagick \
   libayatana-appindicator3-dev libgtk-3-dev
 ```
 
@@ -78,6 +78,11 @@ whisper_language: ru     # empty = auto-detect; set ru/en only if you always spe
 | `smart_llm_base_url` | `https://api.openai.com/v1` | OpenAI-compatible API root (includes `/v1`) |
 | `smart_llm_api_key` | empty | Bearer token for smart mode; falls back to `openai_api_key` |
 | `smart_llm_model` | `gpt-4o-mini` | Chat completions model id for your endpoint |
+| `screen_context` | `false` | Tray-toggleable; send active window screenshot to a vision LLM to prime STT |
+| `screen_context_base_url` | `smart_llm_base_url` | OpenAI-compatible API root for the vision model |
+| `screen_context_api_key` | `smart_llm_api_key` | Bearer token for the vision model (then `openai_api_key`) |
+| `screen_context_model` | `smart_llm_model` | Vision-capable chat completions model id |
+| `screen_context_wait` | `1.5s` | After recording stops, max wait for screen context before transcribing without it |
 
 ### Smart mode
 
@@ -95,6 +100,16 @@ smart_llm_base_url: http://127.0.0.1:1234/v1
 smart_llm_model: your-model-id
 # smart_llm_api_key: "..."   # optional if openai_api_key is set
 ```
+
+### Screen context
+
+When **Screen context** is enabled (tray menu checkbox; persisted in config), pressing the hotkey also captures a screenshot of the **active window** and sends it to a vision-capable model at `screen_context_base_url`. The model returns the terms you are likely to dictate (names, project and technical terms, topic words), which are passed to the recognizer as a prompt (`--prompt` for whisper-cli, `prompt` for the OpenAI API). This runs in parallel with recording; if the answer is not ready within `screen_context_wait` after you stop, the dictation is transcribed without it. Any failure is logged and ignored.
+
+Base URL, API key and model default to the smart-mode values and can be set separately (e.g. a cloud vision model with a local corrector). The model must accept images.
+
+**Privacy:** the **screenshot of whatever window is active** (chats, terminals, possibly secrets on screen) is sent to the configured host. Point `screen_context_base_url` at a local OpenAI-compatible server to keep it on your machine. Screenshots are temporary files deleted right after use.
+
+Requirements: Linux needs `xdotool` and ImageMagick (`import`). macOS needs the **Screen Recording** permission (System Settings → Privacy & Security → Screen Recording).
 
 The `--timeout` flag overrides the config value at runtime:
 

@@ -43,8 +43,16 @@ func persistViperConfig() error {
 }
 
 func setSmartModeAndPersist(enable bool) error {
+	return setBoolAndPersist("smart_mode", enable)
+}
+
+func setScreenContextAndPersist(enable bool) error {
+	return setBoolAndPersist("screen_context", enable)
+}
+
+func setBoolAndPersist(key string, value bool) error {
 	viperMu.Lock()
 	defer viperMu.Unlock()
-	viper.Set("smart_mode", enable)
+	viper.Set(key, value)
 	return persistViperConfigUnlocked()
 }
