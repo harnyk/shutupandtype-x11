@@ -98,47 +98,26 @@ func onTrayReady() {
 		systray.AddSeparator()
 	}
 
-	mSmart := systray.AddMenuItemCheckbox("Smart mode", "LLM post-process after transcription", cfgSmartMode())
-	if !smartModeCanEnable() {
-		mSmart.Disable()
-	}
-	go func() {
-		for range mSmart.ClickedCh {
-			// Checked() is the pre-click state; the user toggles to the opposite.
-			enable := !mSmart.Checked()
-			if enable {
-				if !smartModeCanEnable() {
-					mSmart.Uncheck()
-					actionNotifyError(
-						"Smart mode needs smart_llm_api_key or openai_api_key",
-						"smart mode: no API key configured")
-					continue
-				}
-				mSmart.Check()
-			} else {
-				mSmart.Uncheck()
-			}
-			if err := setSmartModeAndPersist(enable); err != nil {
-				viperMu.Lock()
-				viper.Set("smart_mode", !enable)
-				viperMu.Unlock()
-				if enable {
-					mSmart.Uncheck()
-				} else {
-					mSmart.Check()
-				}
-				actionNotifyError(
-					"Could not save smart_mode to config: "+err.Error(),
-					"persist config: %v", err)
-				continue
-			}
-			if enable {
-				actionNotify(nil, "Smart mode on", "smart mode enabled")
-			} else {
-				actionNotify(nil, "Smart mode off", "smart mode disabled")
-			}
-		}
-	}()
+	addConfigToggle(configToggle{
+		title:      "Smart mode",
+		tooltip:    "LLM post-process after transcription",
+		key:        "smart_mode",
+		name:       "smart mode",
+		checked:    cfgSmartMode(),
+		canEnable:  smartModeCanEnable,
+		missingKey: "Smart mode needs smart_llm_api_key or openai_api_key",
+		persist:    setSmartModeAndPersist,
+	})
+	addConfigToggle(configToggle{
+		title:      "Screen context",
+		tooltip:    "Send active window screenshot to the LLM for STT context",
+		key:        "screen_context",
+		name:       "screen context",
+		checked:    cfgScreenContext(),
+		canEnable:  screenContextCanEnable,
+		missingKey: "Screen context needs screen_context_api_key, smart_llm_api_key or openai_api_key",
+		persist:    setScreenContextAndPersist,
+	})
 	systray.AddSeparator()
 
 	mQuit := systray.AddMenuItem("Quit", "Stop shutupandtype")
@@ -149,3 +128,56 @@ func onTrayReady() {
 }
 
 func onTrayExit() {}
+
+// configToggle describes a tray checkbox backed by a persisted bool config key.
+type configToggle struct {
+	title, tooltip string
+	key            string // viper key
+	name           string // human name for logs and tooltips
+	checked        bool
+	canEnable      func() bool
+	missingKey     string // shown when enabling without an API key
+	persist        func(bool) error
+}
+
+func addConfigToggle(t configToggle) {
+	item := systray.AddMenuItemCheckbox(t.title, t.tooltip, t.checked)
+	if !t.canEnable() {
+		item.Disable()
+	}
+	go func() {
+		for range item.ClickedCh {
+			// Checked() is the pre-click state; the user toggles to the opposite.
+			enable := !item.Checked()
+			if enable {
+				if !t.canEnable() {
+					item.Uncheck()
+					actionNotifyError(t.missingKey, "%s: no API key configured", t.name)
+					continue
+				}
+				item.Check()
+			} else {
+				item.Uncheck()
+			}
+			if err := t.persist(enable); err != nil {
+				viperMu.Lock()
+				viper.Set(t.key, !enable)
+				viperMu.Unlock()
+				if enable {
+					item.Uncheck()
+				} else {
+					item.Check()
+				}
+				actionNotifyError(
+					"Could not save "+t.key+" to config: "+err.Error(),
+					"persist config: %v", err)
+				continue
+			}
+			if enable {
+				actionNotify(nil, t.title+" on", "%s enabled", t.name)
+			} else {
+				actionNotify(nil, t.title+" off", "%s disabled", t.name)
+			}
+		}
+	}()
+}

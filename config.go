@@ -31,6 +31,8 @@ func initConfig() {
 	viper.SetDefault("smart_mode", false)
 	viper.SetDefault("smart_llm_base_url", "https://api.openai.com/v1")
 	viper.SetDefault("smart_llm_model", "gpt-4o-mini")
+	viper.SetDefault("screen_context", false)
+	viper.SetDefault("screen_context_wait", "3s")
 
 	// Allow env var overrides (e.g. OPENAI_API_KEY still works).
 	viper.AutomaticEnv()
@@ -41,6 +43,7 @@ func initConfig() {
 		}
 	}
 	normalizeSmartConfig()
+	normalizeScreenContextConfig()
 }
 
 func cfgTimeout() time.Duration {

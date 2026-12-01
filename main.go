@@ -73,6 +73,7 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 		mu        sync.Mutex
 		recording bool
 		timer     *time.Timer
+		screenJob *screenContextJob
 	)
 
 	stopRecording := func() {
@@ -87,6 +88,8 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 			timer = nil
 		}
 		recording = false
+		job := screenJob
+		screenJob = nil
 		path, err := rec.Stop()
 		if err != nil {
 			actionNotifyError("Recording failed: "+err.Error(), "recorder stop: %v", err)
@@ -94,7 +97,12 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 		}
 		actionNotify(ptrTray(StateTranscribing), "Transcribing…", "audio: %s", path)
 		go func() {
-			text, err := transcribe(path)
+			sc, _ := job.Wait(cfgScreenContextWait())
+			prompt := buildSTTPrompt("", sc.WhisperPrompt)
+			if prompt != "" {
+				eventLogf("stt prompt: %q", prompt)
+			}
+			text, err := transcribe(path, prompt)
 			resetIfIdle := func(d time.Duration) {
 				time.AfterFunc(d, func() {
 					mu.Lock()
@@ -111,11 +119,16 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 				return
 			}
 			text = strings.TrimSpace(text)
+			if text == "" || isPromptEcho(text, prompt) {
+				actionNotifyError("Nothing recognized", "transcript empty or prompt echo: %q", text)
+				resetIfIdle(4 * time.Second)
+				return
+			}
 			actionNotify(ptrTray(StateTranscribing), "Transcript: "+preview(text), "transcript: %s", text)
 			rawText := text
 			if cfgSmartMode() {
 				setTrayTooltip("Smart edit…")
-				smartOut, smartErr := smartTransform(rawText)
+				smartOut, smartErr := smartTransform(rawText, smartReference{Screen: sc})
 				if smartErr != nil {
 					actionNotifyError(
 						"Smart edit failed (using raw transcript): "+smartErr.Error(),
@@ -161,6 +174,7 @@ func run(hotkeyCh chan<- func(), unregCh <-chan func()) {
 				fmt.Sprintf("Recording… (auto-stop in %s)", timeout),
 				"recording started (auto-stop in %s)", timeout)
 			mu.Lock()
+			screenJob = startScreenContextFromConfig()
 			timer = time.AfterFunc(timeout, func() {
 				actionNotify(nil, "Auto-stop timeout reached", "auto-stop timeout reached")
 				stopRecording()
